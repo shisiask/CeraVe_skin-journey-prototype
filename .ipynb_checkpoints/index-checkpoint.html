@@ -1,0 +1,1672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CeraVe Skin Journey - Interactive Prototype</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .prototype-container {
+            display: flex;
+            gap: 40px;
+            align-items: center;
+        }
+        
+        .phone-frame {
+            width: 380px;
+            height: 760px;
+            border: 3px solid #222;
+            border-radius: 35px;
+            padding: 8px;
+            background: #000;
+            position: relative;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+        }
+        
+        .phone-screen {
+            width: 100%;
+            height: 100%;
+            border-radius: 27px;
+            overflow: hidden;
+            background: white;
+            position: relative;
+        }
+        
+        .screen {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 0.4s ease-in-out;
+            background: white;
+        }
+        
+        .screen.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        .screen.prev {
+            transform: translateX(-100%);
+        }
+        
+        .status-bar {
+            height: 35px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .app-header {
+            background: linear-gradient(135deg, #0066cc 0%, #004499 100%);
+            color: white;
+            padding: 20px;
+            position: relative;
+        }
+        
+        .streak-banner {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 12px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            backdrop-filter: blur(10px);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .streak-banner:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.05);
+        }
+        
+        .streak-fire {
+            font-size: 18px;
+            animation: flicker 2s infinite;
+        }
+        
+        @keyframes flicker {
+            0%, 100% { 
+                opacity: 1; 
+                transform: scale(1);
+            }
+            50% { 
+                opacity: 0.8;
+                transform: scale(1.1);
+            }
+        }
+        
+        .streak-number {
+            font-size: 14px;
+            font-weight: 700;
+            color: white;
+        }
+        
+        .header-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+        
+        .content-area {
+            padding: 20px;
+            height: calc(100% - 135px);
+            overflow-y: auto;
+            background: #f8f9fa;
+        }
+        
+        .content-area.with-nav {
+            height: calc(100% - 195px);
+        }
+        
+        /* Onboarding Elements */
+        .step-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            padding: 0 10px;
+            position: relative;
+        }
+        
+        .step-indicator::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 40px;
+            right: 40px;
+            height: 2px;
+            background: #e0e0e0;
+            z-index: 0;
+        }
+        
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+            z-index: 1;
+            background: #f8f9fa;
+            padding: 0 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .step:hover {
+            transform: translateY(-2px);
+        }
+        
+        .step-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: all 0.3s;
+        }
+        
+        .step.active .step-circle {
+            border-color: #0066cc;
+            background: #0066cc;
+            color: white;
+            box-shadow: 0 0 0 4px rgba(0,102,204,0.1);
+        }
+        
+        .step.completed .step-circle {
+            border-color: #28a745;
+            background: #28a745;
+            color: white;
+        }
+        
+        .step-label {
+            font-size: 11px;
+            color: #666;
+            text-align: center;
+            max-width: 60px;
+        }
+        
+        .step.active .step-label {
+            color: #0066cc;
+            font-weight: 600;
+        }
+        
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        
+        .card-title {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #222;
+        }
+        
+        /* Skin Type Selection */
+        .skin-type-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .skin-type-option {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: white;
+        }
+        
+        .skin-type-option:hover {
+            border-color: #0066cc;
+            background: #f0f8ff;
+            transform: translateY(-2px);
+        }
+        
+        .skin-type-option.selected {
+            border-color: #0066cc;
+            background: #0066cc;
+            color: white;
+        }
+        
+        .skin-type-icon {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+        
+        .skin-type-label {
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        /* Product Selection */
+        .product-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+        
+        .product-item:hover {
+            background: #e8f4ff;
+            transform: translateX(4px);
+        }
+        
+        .product-item.selected {
+            background: #e8f4ff;
+            border-color: #0066cc;
+        }
+        
+        .product-image {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #e0e0e0, #f5f5f5);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        
+        .product-info {
+            flex: 1;
+        }
+        
+        .product-name {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .product-type {
+            font-size: 11px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+        
+        .product-match {
+            display: inline-block;
+            background: #28a745;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+        
+        .checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #ddd;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        
+        .checkbox.checked {
+            background: #0066cc;
+            border-color: #0066cc;
+            color: white;
+            animation: checkPop 0.3s;
+        }
+        
+        @keyframes checkPop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        
+        /* Buttons */
+        .button-primary {
+            background: linear-gradient(135deg, #0066cc 0%, #004499 100%);
+            color: white;
+            padding: 16px;
+            border-radius: 30px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 16px;
+            margin-top: 20px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,102,204,0.3);
+            transition: all 0.3s;
+            border: none;
+            width: 100%;
+        }
+        
+        .button-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,102,204,0.4);
+        }
+        
+        .button-primary:active {
+            transform: translateY(0);
+        }
+        
+        .button-secondary {
+            background: white;
+            color: #0066cc;
+            padding: 14px;
+            border: 2px solid #0066cc;
+            border-radius: 30px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 14px;
+            margin-top: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+        }
+        
+        .button-secondary:hover {
+            background: #f0f8ff;
+            transform: translateY(-2px);
+        }
+        
+        /* Timeline Elements */
+        .timeline-container {
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .week-progress {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .week-number {
+            font-size: 36px;
+            font-weight: 700;
+            color: #0066cc;
+        }
+        
+        .week-info {
+            flex: 1;
+        }
+        
+        .week-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .week-subtitle {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #0066cc, #28a745);
+            width: 0%;
+            border-radius: 4px;
+            transition: width 1.5s ease-out;
+        }
+        
+        .progress-fill.animate {
+            width: 25%;
+        }
+        
+        /* Milestone Cards */
+        .milestone-card {
+            background: linear-gradient(135deg, #f0f8ff 0%, #e8f4ff 100%);
+            border: 2px solid #0066cc;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .milestone-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,102,204,0.2);
+        }
+        
+        .milestone-icon {
+            width: 50px;
+            height: 50px;
+            background: #0066cc;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        
+        .milestone-content {
+            flex: 1;
+        }
+        
+        .milestone-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .milestone-description {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        /* Routine Cards */
+        .routine-card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+        }
+        
+        .routine-card:hover {
+            box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+        }
+        
+        .routine-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        
+        .routine-time {
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .routine-products {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .routine-product {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .routine-product:hover {
+            background: #e8f4ff;
+            transform: translateX(4px);
+        }
+        
+        .routine-product.completed {
+            opacity: 0.7;
+            background: #d4edda;
+        }
+        
+        .step-number {
+            width: 28px;
+            height: 28px;
+            background: #0066cc;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        /* Navigation */
+        .bottom-nav {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 0 20px;
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: #999;
+            font-size: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            padding: 5px 10px;
+            border-radius: 8px;
+        }
+        
+        .nav-item:hover {
+            background: #f8f9fa;
+            color: #0066cc;
+        }
+        
+        .nav-item.active {
+            color: #0066cc;
+        }
+        
+        .nav-icon {
+            font-size: 20px;
+        }
+        
+        /* Notification */
+        .notification-card {
+            background: #f0f8ff;
+            border-left: 4px solid #0066cc;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 4px;
+            animation: slideIn 0.5s;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .notification-title {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .notification-text {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        /* Side Panel */
+        .side-panel {
+            background: rgba(255,255,255,0.95);
+            border-radius: 16px;
+            padding: 24px;
+            max-width: 300px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .panel-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #0066cc;
+            margin-bottom: 20px;
+        }
+        
+        .nav-button {
+            display: block;
+            width: 100%;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+        
+        .nav-button:hover {
+            background: #f0f8ff;
+            border-color: #0066cc;
+            transform: translateX(4px);
+        }
+        
+        .nav-button.active {
+            background: #0066cc;
+            color: white;
+            border-color: #0066cc;
+        }
+        
+        /* Celebration Screen */
+        .celebration {
+            text-align: center;
+            padding: 40px 20px;
+        }
+        
+        .celebration-icon {
+            font-size: 64px;
+            animation: bounce 1s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .celebration-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin: 20px 0 10px;
+        }
+        
+        .celebration-text {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        
+        /* Patch Test */
+        .patch-test-area {
+            border: 2px dashed #0066cc;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            margin: 20px 0;
+            background: #f0f8ff;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .patch-test-area:hover {
+            background: #e8f4ff;
+            border-style: solid;
+        }
+        
+        .camera-icon {
+            width: 50px;
+            height: 50px;
+            margin: 0 auto 10px;
+            background: #0066cc;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+        }
+        
+        /* Loading State */
+        .loading {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        .loading.active {
+            display: block;
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #0066cc;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .prototype-container {
+                flex-direction: column;
+            }
+            
+            .side-panel {
+                max-width: 100%;
+                width: 380px;
+            }
+            
+            .phone-frame {
+                width: 340px;
+                height: 700px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="prototype-container">
+        <div class="phone-frame">
+            <div class="phone-screen" id="phoneScreen">
+                <!-- Welcome Screen -->
+                <div class="screen active" id="screen-welcome">
+                    <div class="status-bar">
+                        <span id="time">9:41 AM</span>
+                        <span>⚡ 🔋 100%</span>
+                    </div>
+                    <div class="app-header">
+                        <div class="header-title">Welcome to CeraVe</div>
+                    </div>
+                    <div class="content-area">
+                        <div style="text-align: center; padding: 40px 20px;">
+                            <div style="font-size: 64px; margin-bottom: 20px;">✨</div>
+                            <h2 style="font-size: 24px; margin-bottom: 10px;">Start Your Skin Journey</h2>
+                            <p style="color: #666; margin-bottom: 40px;">Get personalized skincare recommendations and track your progress over 12 weeks</p>
+                            
+                            <div style="background: #f0f8ff; border-radius: 12px; padding: 16px; margin-bottom: 30px;">
+                                <div style="font-size: 18px; font-weight: 600; margin-bottom: 10px;">What you'll get:</div>
+                                <div style="text-align: left; font-size: 14px; color: #666;">
+                                    <div style="margin-bottom: 8px;">✓ Personalized product selection</div>
+                                    <div style="margin-bottom: 8px;">✓ Daily routine tracking</div>
+                                    <div style="margin-bottom: 8px;">✓ Progress milestones</div>
+                                    <div>✓ Expert guidance</div>
+                                </div>
+                            </div>
+                            
+                            <button class="button-primary" onclick="navigateToScreen('screen-onboarding-1')">Get Started</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Onboarding Step 1: Skin Type -->
+                <div class="screen" id="screen-onboarding-1">
+                    <div class="status-bar">
+                        <span>9:41 AM</span>
+                        <span>⚡ 🔋 100%</span>
+                    </div>
+                    <div class="app-header">
+                        <div class="streak-banner">
+                            <span class="streak-fire">🔥</span>
+                            <span class="streak-number">0 days</span>
+                        </div>
+                        <div class="header-title">Create Your Journey</div>
+                    </div>
+                    <div class="content-area">
+                        <div class="step-indicator">
+                            <div class="step active" data-step="1">
+                                <div class="step-circle">1</div>
+                                <div class="step-label">Skin Type</div>
+                            </div>
+                            <div class="step" data-step="2">
+                                <div class="step-circle">2</div>
+                                <div class="step-label">Products</div>
+                            </div>
+                            <div class="step" data-step="3">
+                                <div class="step-circle">3</div>
+                                <div class="step-label">Goals</div>
+                            </div>
+                            <div class="step" data-step="4">
+                                <div class="step-circle">4</div>
+                                <div class="step-label">Schedule</div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-title">Step 1: What's Your Skin Type?</div>
+                            <div class="skin-type-grid">
+                                <div class="skin-type-option" onclick="selectSkinType(this, 'dry')">
+                                    <div class="skin-type-icon">💧</div>
+                                    <div class="skin-type-label">Dry</div>
+                                </div>
+                                <div class="skin-type-option" onclick="selectSkinType(this, 'combination')">
+                                    <div class="skin-type-icon">✨</div>
+                                    <div class="skin-type-label">Combination</div>
+                                </div>
+                                <div class="skin-type-option" onclick="selectSkinType(this, 'oily')">
+                                    <div class="skin-type-icon">💦</div>
+                                    <div class="skin-type-label">Oily</div>
+                                </div>
+                                <div class="skin-type-option" onclick="selectSkinType(this, 'sensitive')">
+                                    <div class="skin-type-icon">🌸</div>
+                                    <div class="skin-type-label">Sensitive</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button class="button-primary" id="skinTypeNext" style="opacity: 0.5;" disabled onclick="navigateToScreen('screen-onboarding-2')">Continue to Products →</button>
+                    </div>
+                </div>
+                
+                <!-- Onboarding Step 2: Product Selection -->
+                <div class="screen" id="screen-onboarding-2">
+                    <div class="status-bar">
+                        <span>9:41 AM</span>
+                        <span>⚡ 🔋 100%</span>
+                    </div>
+                    <div class="app-header">
+                        <div class="streak-banner">
+                            <span class="streak-fire">🔥</span>
+                            <span class="streak-number">0 days</span>
+                        </div>
+                        <div class="header-title">Create Your Journey</div>
+                    </div>
+                    <div class="content-area">
+                        <div class="step-indicator">
+                            <div class="step completed" data-step="1">
+                                <div class="step-circle">✓</div>
+                                <div class="step-label">Skin Type</div>
+                            </div>
+                            <div class="step active" data-step="2">
+                                <div class="step-circle">2</div>
+                                <div class="step-label">Products</div>
+                            </div>
+                            <div class="step" data-step="3">
+                                <div class="step-circle">3</div>
+                                <div class="step-label">Goals</div>
+                            </div>
+                            <div class="step" data-step="4">
+                                <div class="step-circle">4</div>
+                                <div class="step-label">Schedule</div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-title">Step 2: Select Your Products</div>
+                            <div style="font-size: 12px; color: #666; margin-bottom: 12px;">Choose 2-3 products to start your journey</div>
+                            
+                            <div class="product-item" onclick="toggleProduct(this)">
+                                <div class="product-image">🧴</div>
+                                <div class="product-info">
+                                    <div class="product-name">Foaming Cleanser</div>
+                                    <div class="product-type">For combination skin</div>
+                                    <div class="product-match">95% Match</div>
+                                </div>
+                                <div class="checkbox">✓</div>
+                            </div>
+                            
+                            <div class="product-item" onclick="toggleProduct(this)">
+                                <div class="product-image">💧</div>
+                                <div class="product-info">
+                                    <div class="product-name">Daily Moisturizing Lotion</div>
+                                    <div class="product-type">Lightweight hydration</div>
+                                    <div class="product-match">92% Match</div>
+                                </div>
+                                <div class="checkbox">✓</div>
+                            </div>
+                            
+                            <div class="product-item" onclick="toggleProduct(this)">
+                                <div class="product-image">✨</div>
+                                <div class="product-info">
+                                    <div class="product-name">SA Smoothing Cream</div>
+                                    <div class="product-type">For texture & acne</div>
+                                    <div class="product-match">88% Match</div>
+                                </div>
+                                <div class="checkbox"></div>
+                            </div>
+                            
+                            <div class="product-item" onclick="toggleProduct(this)">
+                                <div class="product-image">☀️</div>
+                                <div class="product-info">
+                                    <div class="product-name">AM Facial Lotion SPF 30</div>
+                                    <div class="product-type">Daily sun protection</div>
+                                    <div class="product-match">90% Match</div>
+                                </div>
+                                <div class="checkbox"></div>
+                            </div>
+                        </div>
+                        
+                        <button class="button-primary" onclick="navigateToScreen('screen-patch-test')">Continue to Patch Test →</button>
+                    </div>
+                </div>
+                
+                <!-- Patch Test Screen -->
+                <div class="screen" id="screen-patch-test">
+                    <div class="status-bar">
+                        <span>9:41 AM</span>
+                        <span>⚡ 🔋 100%</span>
+                    </div>
+                    <div class="app-header">
+                        <div class="streak-banner">
+                            <span class="streak-fire">🔥</span>
+                            <span class="streak-number">0 days</span>
+                        </div>
+                        <div class="header-title">Safety First</div>
+                    </div>
+                    <div class="content-area">
+                        <h3 style="text-align: center; margin-bottom: 20px;">Let's Test Safely First</h3>
+                        
+                        <div class="patch-test-area" onclick="simulatePhotoTake()">
+                            <div class="camera-icon">📷</div>
+                            <div style="font-size: 14px; font-weight: 600;">Take Photo of Test Area</div>
+                            <div style="font-size: 12px; color: #666; margin-top: 5px;">Behind ear or inner arm</div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-title">How to Patch Test:</div>
+                            <ol style="font-size: 12px; color: #666; padding-left: 20px;">
+                                <li style="margin-bottom: 8px;">Apply small amount behind ear</li>
+                                <li style="margin-bottom: 8px;">Take a photo for reference</li>
+                                <li style="margin-bottom: 8px;">Wait 24 hours</li>
+                                <li>Check for redness or irritation</li>
+                            </ol>
+                        </div>
+                        
+                        <div class="notification-card">
+                            <div class="notification-title">We'll remind you!</div>
+                            <div class="notification-text">Tomorrow at 8:00 PM to check your test area</div>
+                        </div>
+                        
+                        <button class="button-primary" id="patchTestBtn" style="opacity: 0.5;" disabled onclick="navigateToScreen('screen-dashboard')">Start My Journey</button>
+                    </div>
+                </div>
+                
+                <!-- Main Dashboard -->
+                <div class="screen" id="screen-dashboard">
+                    <div class="status-bar">
+                        <span>9:41 AM</span>
+                        <span>⚡ 🔋 100%</span>
+                    </div>
+                    <div class="app-header">
+                        <div class="streak-banner" onclick="navigateToScreen('screen-progress')">
+                            <span class="streak-fire">🔥</span>
+                            <span class="streak-number" id="streakDays">21 days</span>
+                        </div>
+                        <div class="header-title">Your Skin Journey</div>
+                    </div>
+                    <div class="content-area with-nav">
+                        <div class="timeline-container">
+                            <div class="week-progress">
+                                <div class="week-number">3</div>
+                                <div class="week-info">
+                                    <div class="week-title">Week 3: Building Momentum</div>
+                                    <div class="week-subtitle">Your skin is adjusting beautifully!</div>
+                                </div>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progressBar"></div>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; font-size: 11px; color: #666;">
+                                <span>Start</span>
+                                <span>Week 3 of 12</span>
+                                <span>Goal</span>
+                            </div>
+                        </div>
+                        
+                        <div class="milestone-card" onclick="navigateToScreen('screen-milestone')">
+                            <div class="milestone-icon">🏆</div>
+                            <div class="milestone-content">
+                                <div class="milestone-title">21-Day Streak Achievement!</div>
+                                <div class="milestone-description">You've built a solid habit. Most people quit by now!</div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-title">Today's Routine</div>
+                            
+                            <div class="routine-card">
+                                <div class="routine-header">
+                                    <div class="routine-time">☀️ Morning (7:00 AM)</div>
+                                    <div style="color: #28a745; font-size: 12px;">✓ Complete</div>
+                                </div>
+                                <div class="routine-products">
+                                    <div class="routine-product completed" onclick="checkRoutineStep(this)">
+                                        <div class="step-number">1</div>
+                                        <div style="flex: 1;">
+                                            <div style="font-size: 13px; font-weight: 600;">Foaming Cleanser</div>
+                                            <div style="font-size: 11px; color: #666;">Gentle circular motions</div>
+                                        </div>
+                                        <div style="color: #28a745;">✓</div>
+                                    </div>
+                                    <div class="routine-product completed" onclick="checkRoutineStep(this)">
+                                        <div class="step-number">2</div>
+                                        <div style="flex: 1;">
+                                            <div style="font-size: 13px; font-weight: 600;">Daily Moisturizer</div>
+                                            <div style="font-size: 11px; color: #666;">Apply to damp skin</div>
+                                        </div>
+                                        <div style="color: #28a745;">✓</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="routine-card">
+                                <div class="routine-header">
+                                    <div class="routine-time">🌙 Evening (9:00 PM)</div>
+                                    <div style="color: #ffc107; font-size: 12px;">⏰ In 2 hours</div>
+                                </div>
+                                <div class="routine-products">
+                                    <div class="routine-product" onclick="checkRoutineStep(this)">
+                                        <div class="step-number">1</div>
+                                        <div style="flex: 1;">
+                                            <div style="font-size: 13px; font-weight: 600;">Foaming Cleanser</div>
+                                            <div style="font-size: 11px; color: #666;">Remove makeup first</div>
+                                        </div>
+                                        <div class="check-status" style="color: #ddd;">○</div>
+                                    </div>
+                                    <div class="routine-product" onclick="checkRoutineStep(this)">
+                                        <div class="step-number">2</div>
+                                        <div style="flex: 1;">
+                                            <div style="font-size: 13px; font-weight: 600;">Daily Moisturizer</div>
+                                            <div style="font-size: 11px; color: #666;">Let absorb for 5 min</div>
+                                        </div>
+                                        <div class="check-status" style="color: #ddd;">○</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bottom-nav">
+                        <div class="nav-item active" onclick="navigateToScreen('screen-dashboard')">
+                            <div class="nav-icon">🏠</div>
+                            <div>Journey</div>
+                        </div>
+                        <div class="nav-item" onclick="navigateToScreen('screen-progress')">
+                            <div class="nav-icon">📷</div>
+                            <div>Progress</div>
+                        </div>
+                        <div class="nav-item" onclick="navigateToScreen('screen-timeline')">
+                            <div class="nav-icon">📅</div>
+                            <div>Timeline</div>
+                        </div>
+                        <div class="nav-item" onclick="navigateToScreen('screen-profile')">
+                            <div class="nav-icon">👤</div>
+                            <div>Profile</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Progress Screen -->
+                <div class="screen" id="screen-progress">
+                    <div class="status-bar">
+                        <span>9:41 AM</span>
+                        <span>⚡ 🔋 100%</span>
+                    </div>
+                    <div class="app-header">
+                        <div class="streak-banner">
+                            <span class="streak-fire">🔥</span>
+                            <span class="streak-number">21 days</span>
+                        </div>
+                        <div class="header-title">Your Progress</div>
+                    </div>
+                    <div class="content-area with-nav">
+                        <div class="card" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%); color: white;">
+                            <div style="text-align: center; padding: 20px;">
+                                <div style="font-size: 48px; margin-bottom: 10px;">🔥</div>
+                                <div style="font-size: 36px; font-weight: 700;">21 Days!</div>
+                                <div style="font-size: 14px; opacity: 0.9;">Your longest streak ever</div>
+                            </div>
+                            <div style="display: flex; justify-content: space-around; padding: 10px; background: rgba(255,255,255,0.1); border-radius: 8px;">
+                                <div style="text-align: center;">
+                                    <div style="font-size: 20px; font-weight: 700;">98%</div>
+                                    <div style="font-size: 11px; opacity: 0.8;">Consistency</div>
+                                </div>
+                                <div style="text-align: center;">
+                                    <div style="font-size: 20px; font-weight: 700;">42</div>
+                                    <div style="font-size: 11px; opacity: 0.8;">Routines</div>
+                                </div>
+                                <div style="text-align: center;">
+                                    <div style="font-size: 20px; font-weight: 700;">3</div>
+                                    <div style="font-size: 11px; opacity: 0.8;">Milestones</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-title">Your Journey Milestones</div>
+                            
+                            <div style="display: flex; flex-direction: column; gap: 15px;">
+                                <div style="display: flex; align-items: center; gap: 12px;">
+                                    <div style="width: 40px; height: 40px; background: #28a745; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px;">✓</div>
+                                    <div style="flex: 1;">
+                                        <div style="font-size: 13px; font-weight: 600;">Week 1: Started Journey</div>
+                                        <div style="font-size: 11px; color: #666;">Established routine</div>
+                                    </div>
+                                    <div style="font-size: 11px; color: #666;">Oct 22</div>
+                                </div>
+                                
+                                <div style="display: flex; align-items: center; gap: 12px;">
+                                    <div style="width: 40px; height: 40px; background: #28a745; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px;">✓</div>
+                                    <div style="flex: 1;">
+                                        <div style="font-size: 13px; font-weight: 600;">Week 2: Consistency King</div>
+                                        <div style="font-size: 11px; color: #666;">14-day streak achieved</div>
+                                    </div>
+                                    <div style="font-size: 11px; color: #666;">Oct 29</div>
+                                </div>
+                                
+                                <div style="display: flex; align-items: center; gap: 12px;">
+                                    <div style="width: 40px; height: 40px; background: #0066cc; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px;">🎯</div>
+                                    <div style="flex: 1;">
+                                        <div style="font-size: 13px; font-weight: 600;">Week 3: Habit Master</div>
+                                        <div style="font-size: 11px; color: #0066cc;">Currently achieving!</div>
+                                    </div>
+                                    <div style="font-size: 11px; color: #0066cc;">Today</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-title">Similar Journeys</div>
+                            <div style="font-size: 12px; color: #666; margin-bottom: 12px;">People with your skin type at Week 3</div>
+                            
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                                <div style="background: #f8f9fa; border-radius: 8px; padding: 10px; text-align: center;">
+                                    <div style="width: 100%; height: 80px; background: #e0e0e0; border-radius: 4px; margin-bottom: 8px;"></div>
+                                    <div style="font-size: 11px; font-weight: 600;">Alex - Week 3</div>
+                                    <div style="font-size: 10px; color: #666;">22-day streak</div>
+                                </div>
+                                <div style="background: #f8f9fa; border-radius: 8px; padding: 10px; text-align: center;">
+                                    <div style="width: 100%; height: 80px; background: #e0e0e0; border-radius: 4px; margin-bottom: 8px;"></div>
+                                    <div style="font-size: 11px; font-weight: 600;">Jordan - Week 3</div>
+                                    <div style="font-size: 10px; color: #666;">19-day streak</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bottom-nav">
+                        <div class="nav-item" onclick="navigateToScreen('screen-dashboard')">
+                            <div class="nav-icon">🏠</div>
+                            <div>Journey</div>
+                        </div>
+                        <div class="nav-item active" onclick="navigateToScreen('screen-progress')">
+                            <div class="nav-icon">📷</div>
+                            <div>Progress</div>
+                        </div>
+                        <div class="nav-item" onclick="navigateToScreen('screen-timeline')">
+                            <div class="nav-icon">📅</div>
+                            <div>Timeline</div>
+                        </div>
+                        <div class="nav-item" onclick="navigateToScreen('screen-profile')">
+                            <div class="nav-icon">👤</div>
+                            <div>Profile</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Timeline Screen -->
+                <div class="screen" id="screen-timeline">
+                    <div class="status-bar">
+                        <span>9:41 AM</span>
+                        <span>⚡ 🔋 100%</span>
+                    </div>
+                    <div class="app-header">
+                        <div class="streak-banner">
+                            <span class="streak-fire">🔥</span>
+                            <span class="streak-number">21 days</span>
+                        </div>
+                        <div class="header-title">Your 12-Week Timeline</div>
+                    </div>
+                    <div class="content-area with-nav">
+                        <div class="timeline-container">
+                            <div class="progress-bar">
+                                <div class="progress-fill animate"></div>
+                            </div>
+                            <div style="font-size: 14px; font-weight: 600; margin-top: 10px;">Week 3 of 12</div>
+                        </div>
+                        
+                        <div class="notification-card">
+                            <div class="notification-title">Current Phase: Adjustment</div>
+                            <div class="notification-text">Your skin is getting used to new products. Minor breakouts are normal!</div>
+                        </div>
+                        
+                        <div style="font-weight: 600; margin: 20px 0 10px;">What to Expect:</div>
+                        
+                        <div class="card">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <div class="checkbox checked">✓</div>
+                                <div>
+                                    <div style="font-size: 13px; font-weight: 600;">Week 1-2: Adjustment Period</div>
+                                    <div style="font-size: 11px; color: #666;">Skin getting used to new routine</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card" style="background: #f0f8ff; border: 2px solid #0066cc;">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <div class="checkbox">→</div>
+                                <div>
+                                    <div style="font-size: 13px; font-weight: 600;">Week 3-4: Initial Improvements</div>
+                                    <div style="font-size: 11px; color: #666;">You are here! First visible changes</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <div class="checkbox"></div>
+                                <div>
+                                    <div style="font-size: 13px; font-weight: 600;">Week 5-8: Significant Progress</div>
+                                    <div style="font-size: 11px; color: #666;">Texture improvement, reduced breakouts</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <div class="checkbox"></div>
+                                <div>
+                                    <div style="font-size: 13px; font-weight: 600;">Week 9-12: Transformation</div>
+                                    <div style="font-size: 11px; color: #666;">Clear, healthy, glowing skin</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button class="button-primary" onclick="navigateToScreen('screen-dashboard')">Log Today's Progress</button>
+                    </div>
+                    
+                    <div class="bottom-nav">
+                        <div class="nav-item" onclick="navigateToScreen('screen-dashboard')">
+                            <div class="nav-icon">🏠</div>
+                            <div>Journey</div>
+                        </div>
+                        <div class="nav-item" onclick="navigateToScreen('screen-progress')">
+                            <div class="nav-icon">📷</div>
+                            <div>Progress</div>
+                        </div>
+                        <div class="nav-item active" onclick="navigateToScreen('screen-timeline')">
+                            <div class="nav-icon">📅</div>
+                            <div>Timeline</div>
+                        </div>
+                        <div class="nav-item" onclick="navigateToScreen('screen-profile')">
+                            <div class="nav-icon">👤</div>
+                            <div>Profile</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Milestone Celebration -->
+                <div class="screen" id="screen-milestone">
+                    <div class="status-bar">
+                        <span>9:41 AM</span>
+                        <span>⚡ 🔋 100%</span>
+                    </div>
+                    <div class="app-header">
+                        <div class="header-title">Milestone Achieved! 🎉</div>
+                    </div>
+                    <div class="content-area">
+                        <div class="celebration">
+                            <div class="celebration-icon">🏆</div>
+                            <div class="celebration-title">21-Day Habit Master!</div>
+                            <div class="celebration-text">You've officially built a skincare habit. Research shows it takes 21 days to form a habit, and you did it!</div>
+                            
+                            <div class="card" style="background: linear-gradient(135deg, #f0f8ff, #e8f4ff);">
+                                <div style="font-size: 14px; font-weight: 600; margin-bottom: 10px;">Your Achievement Stats:</div>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                                    <div>
+                                        <div style="font-size: 24px; font-weight: 700; color: #0066cc;">21</div>
+                                        <div style="font-size: 11px; color: #666;">Days Streak</div>
+                                    </div>
+                                    <div>
+                                        <div style="font-size: 24px; font-weight: 700; color: #0066cc;">98%</div>
+                                        <div style="font-size: 11px; color: #666;">Consistency</div>
+                                    </div>
+                                    <div>
+                                        <div style="font-size: 24px; font-weight: 700; color: #0066cc;">42</div>
+                                        <div style="font-size: 11px; color: #666;">Routines Done</div>
+                                    </div>
+                                    <div>
+                                        <div style="font-size: 24px; font-weight: 700; color: #0066cc;">Top 5%</div>
+                                        <div style="font-size: 11px; color: #666;">Of Users</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="notification-card">
+                                <div class="notification-title">What's Next?</div>
+                                <div class="notification-text">Week 4 will bring visible improvements. Keep going!</div>
+                            </div>
+                            
+                            <button class="button-primary" onclick="navigateToScreen('screen-dashboard')">Continue Journey</button>
+                            <button class="button-secondary" onclick="shareAchievement()">Share Achievement</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Loading State -->
+                <div class="loading" id="loadingState">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Side Navigation Panel -->
+        <div class="side-panel">
+            <div class="panel-title">🧭 Quick Navigation</div>
+            <button class="nav-button" onclick="navigateToScreen('screen-welcome')">Welcome</button>
+            <button class="nav-button" onclick="navigateToScreen('screen-onboarding-1')">1. Skin Type</button>
+            <button class="nav-button" onclick="navigateToScreen('screen-onboarding-2')">2. Products</button>
+            <button class="nav-button" onclick="navigateToScreen('screen-patch-test')">3. Patch Test</button>
+            <button class="nav-button" onclick="navigateToScreen('screen-dashboard')">Dashboard</button>
+            <button class="nav-button" onclick="navigateToScreen('screen-progress')">Progress</button>
+            <button class="nav-button" onclick="navigateToScreen('screen-timeline')">Timeline</button>
+            <button class="nav-button" onclick="navigateToScreen('screen-milestone')">Milestone</button>
+            
+            <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #e0e0e0;">
+                <div style="font-size: 14px; font-weight: 600; margin-bottom: 10px;">Demo Controls:</div>
+                <button class="nav-button" onclick="updateStreak(7)" style="font-size: 12px;">Set 7-day streak</button>
+                <button class="nav-button" onclick="updateStreak(14)" style="font-size: 12px;">Set 14-day streak</button>
+                <button class="nav-button" onclick="updateStreak(21)" style="font-size: 12px;">Set 21-day streak</button>
+                <button class="nav-button" onclick="resetDemo()" style="font-size: 12px; background: #dc3545; color: white;">Reset Demo</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // State Management
+        let currentScreen = 'screen-welcome';
+        let userProfile = {
+            skinType: null,
+            products: [],
+            streakDays: 0,
+            currentWeek: 3,
+            routineCompleted: {
+                morning: false,
+                evening: false
+            }
+        };
+        
+        // Navigation Function
+        function navigateToScreen(screenId) {
+            // Show loading briefly for realism
+            const loading = document.getElementById('loadingState');
+            loading.classList.add('active');
+            
+            setTimeout(() => {
+                // Hide loading
+                loading.classList.remove('active');
+                
+                // Get all screens
+                const screens = document.querySelectorAll('.screen');
+                const targetScreen = document.getElementById(screenId);
+                const currentScreenEl = document.getElementById(currentScreen);
+                
+                // Update nav buttons
+                const navButtons = document.querySelectorAll('.nav-button');
+                navButtons.forEach(btn => btn.classList.remove('active'));
+                
+                // Mark current nav button as active
+                navButtons.forEach(btn => {
+                    if (btn.textContent.toLowerCase().includes(screenId.replace('screen-', '').replace('-', ' '))) {
+                        btn.classList.add('active');
+                    }
+                });
+                
+                // Transition screens
+                if (currentScreenEl) {
+                    currentScreenEl.classList.remove('active');
+                    currentScreenEl.classList.add('prev');
+                }
+                
+                if (targetScreen) {
+                    // Remove all classes first
+                    screens.forEach(screen => {
+                        screen.classList.remove('active', 'prev');
+                    });
+                    
+                    // Add active to target
+                    targetScreen.classList.add('active');
+                    
+                    // Special handling for dashboard
+                    if (screenId === 'screen-dashboard') {
+                        setTimeout(() => {
+                            const progressBar = document.getElementById('progressBar');
+                            if (progressBar) {
+                                progressBar.classList.add('animate');
+                            }
+                        }, 500);
+                    }
+                    
+                    currentScreen = screenId;
+                }
+            }, 300);
+        }
+        
+        // Skin Type Selection
+        function selectSkinType(element, type) {
+            // Remove previous selection
+            const options = document.querySelectorAll('.skin-type-option');
+            options.forEach(opt => opt.classList.remove('selected'));
+            
+            // Add selection
+            element.classList.add('selected');
+            userProfile.skinType = type;
+            
+            // Enable next button
+            const nextBtn = document.getElementById('skinTypeNext');
+            if (nextBtn) {
+                nextBtn.disabled = false;
+                nextBtn.style.opacity = '1';
+            }
+        }
+        
+        // Product Toggle
+        function toggleProduct(element) {
+            const checkbox = element.querySelector('.checkbox');
+            const isSelected = checkbox.textContent === '✓';
+            
+            if (isSelected) {
+                element.classList.remove('selected');
+                checkbox.textContent = '';
+                checkbox.classList.remove('checked');
+            } else {
+                // Check if we have less than 3 products selected
+                const selectedProducts = document.querySelectorAll('.product-item.selected');
+                if (selectedProducts.length < 3) {
+                    element.classList.add('selected');
+                    checkbox.textContent = '✓';
+                    checkbox.classList.add('checked');
+                } else {
+                    alert('Start with 2-3 products for best results!');
+                }
+            }
+        }
+        
+        // Simulate Photo Take
+        function simulatePhotoTake() {
+            const patchTestBtn = document.getElementById('patchTestBtn');
+            const testArea = document.querySelector('.patch-test-area');
+            
+            // Simulate camera flash
+            testArea.style.background = 'white';
+            setTimeout(() => {
+                testArea.style.background = '#f0f8ff';
+                testArea.innerHTML = `
+                    <div style="font-size: 48px;">✅</div>
+                    <div style="font-size: 14px; font-weight: 600; margin-top: 10px;">Photo Captured!</div>
+                    <div style="font-size: 12px; color: #666;">We'll remind you tomorrow</div>
+                `;
+                
+                if (patchTestBtn) {
+                    patchTestBtn.disabled = false;
+                    patchTestBtn.style.opacity = '1';
+                }
+            }, 200);
+        }
+        
+        // Check Routine Step
+        function checkRoutineStep(element) {
+            if (!element.classList.contains('completed')) {
+                element.classList.add('completed');
+                const checkStatus = element.querySelector('.check-status');
+                if (checkStatus) {
+                    checkStatus.textContent = '✓';
+                    checkStatus.style.color = '#28a745';
+                }
+                
+                // Update streak
+                updateStreakAnimation();
+            }
+        }
+        
+        // Update Streak
+        function updateStreak(days) {
+            userProfile.streakDays = days;
+            const streakElements = document.querySelectorAll('.streak-number');
+            streakElements.forEach(el => {
+                el.textContent = days + ' days';
+            });
+            
+            // Update week based on days
+            const week = Math.ceil(days / 7);
+            updateWeek(week);
+        }
+        
+        // Update Week
+        function updateWeek(week) {
+            userProfile.currentWeek = week;
+            const weekNumbers = document.querySelectorAll('.week-number');
+            weekNumbers.forEach(el => {
+                el.textContent = week;
+            });
+            
+            // Update progress bar
+            const progress = (week / 12) * 100;
+            const progressBars = document.querySelectorAll('.progress-fill');
+            progressBars.forEach(bar => {
+                bar.style.width = progress + '%';
+            });
+        }
+        
+        // Streak Animation
+        function updateStreakAnimation() {
+            const streakBanners = document.querySelectorAll('.streak-banner');
+            streakBanners.forEach(banner => {
+                banner.style.transform = 'scale(1.2)';
+                setTimeout(() => {
+                    banner.style.transform = 'scale(1)';
+                }, 300);
+            });
+        }
+        
+        // Share Achievement
+        function shareAchievement() {
+            alert('Achievement shared! (This would open native share in a real app)');
+        }
+        
+        // Reset Demo
+        function resetDemo() {
+            userProfile = {
+                skinType: null,
+                products: [],
+                streakDays: 0,
+                currentWeek: 1,
+                routineCompleted: {
+                    morning: false,
+                    evening: false
+                }
+            };
+            
+            updateStreak(0);
+            navigateToScreen('screen-welcome');
+            
+            // Reset selections
+            document.querySelectorAll('.selected').forEach(el => {
+                el.classList.remove('selected');
+            });
+            
+            // Reset checkboxes
+            document.querySelectorAll('.checkbox').forEach(el => {
+                el.textContent = '';
+                el.classList.remove('checked');
+            });
+        }
+        
+        // Update Time
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-US', { 
+                hour: 'numeric', 
+                minute: '2-digit',
+                hour12: true 
+            });
+            
+            const timeElements = document.querySelectorAll('#time');
+            timeElements.forEach(el => {
+                el.textContent = timeString;
+            });
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updateTime();
+            setInterval(updateTime, 60000); // Update every minute
+            
+            // Set default streak for demo
+            setTimeout(() => {
+                updateStreak(21);
+            }, 1000);
+        });
+        
+        // Keyboard Navigation (for testing)
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowRight') {
+                // Navigate to next screen in sequence
+                const screens = ['screen-welcome', 'screen-onboarding-1', 'screen-onboarding-2', 
+                               'screen-patch-test', 'screen-dashboard', 'screen-progress', 
+                               'screen-timeline', 'screen-milestone'];
+                const currentIndex = screens.indexOf(currentScreen);
+                if (currentIndex < screens.length - 1) {
+                    navigateToScreen(screens[currentIndex + 1]);
+                }
+            } else if (e.key === 'ArrowLeft') {
+                // Navigate to previous screen
+                const screens = ['screen-welcome', 'screen-onboarding-1', 'screen-onboarding-2', 
+                               'screen-patch-test', 'screen-dashboard', 'screen-progress', 
+                               'screen-timeline', 'screen-milestone'];
+                const currentIndex = screens.indexOf(currentScreen);
+                if (currentIndex > 0) {
+                    navigateToScreen(screens[currentIndex - 1]);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
